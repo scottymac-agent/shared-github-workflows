@@ -228,6 +228,9 @@ jobs:
         uses: ScottyMac52/shared-github-workflows/.github/actions/portable-python@2e92a4752e9843e460552f0fa556bbc3f39bb565
         with:
           version: '3.12.10'
+      - name: Prepare PowerShell 7 for self-hosted Windows hooks
+        if: ${{ runner.os == 'Windows' && runner.environment == 'self-hosted' && (endsWith(inputs.validation_script, '.ps1') || endsWith(inputs.windows_validation_script, '.ps1') || endsWith(inputs.smoke_script, '.ps1')) }}
+        uses: ScottyMac52/shared-github-workflows/.github/actions/setup-windows-powershell@d9f02f2b73e787b02aaf932435a74de57de35e10
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
         with:
           dotnet-version: ${{ inputs.dotnet_version }}

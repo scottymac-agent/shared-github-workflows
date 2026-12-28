@@ -21,3 +21,13 @@ test('deployment transaction matrix is not cancelled mid-operation',()=>{
   assert.equal(jobs.deploy.strategy['fail-fast'],false);
   assert.deepEqual(jobs.deploy.needs,['preflight']);
 });
+test('dotnet quality bootstraps PowerShell 7 on self-hosted Windows before .ps1 hooks',()=>{
+  const steps=load('v1-dotnet-ci.yml').jobs.quality.steps;
+  const pwshIdx=steps.findIndex(s=>s.uses?.includes('/setup-windows-powershell@'));
+  const runIdx=steps.findIndex(s=>s.uses?.includes('/dotnet-quality@'));
+  assert.ok(pwshIdx>=0&&pwshIdx<runIdx,'setup-windows-powershell must run before dotnet-quality');
+  const cond=steps[pwshIdx].if||'';
+  assert.ok(cond.includes("runner.os == 'Windows'")&&cond.includes("runner.environment == 'self-hosted'"));
+  assert.ok(cond.includes("endsWith(inputs.windows_validation_script, '.ps1')"));
+});
+
