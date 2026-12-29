@@ -209,6 +209,9 @@ jobs:
           default_branch: ${{ inputs.default_branch }}
           source_commit: ${{ needs.plan.outputs.source_commit }}
           source_object: ${{ needs.plan.outputs.source_object }}
+      - name: Prepare PowerShell 7 for self-hosted Windows
+        if: ${{ runner.os == 'Windows' && runner.environment == 'self-hosted' && (matrix.stage == 'windows-smoke' || endsWith(inputs.validation_script, '.ps1') || endsWith(inputs.windows_validation_script, '.ps1') || endsWith(inputs.smoke_script, '.ps1')) }}
+        uses: ScottyMac52/shared-github-workflows/.github/actions/setup-windows-powershell@d9f02f2b73e787b02aaf932435a74de57de35e10
       - name: Verify interactive Windows desktop before smoke
         if: ${{ matrix.stage == 'windows-smoke' && runner.environment == 'self-hosted' }}
         uses: ScottyMac52/shared-github-workflows/.github/actions/verify-interactive-windows@98183c69cef2ae48475edf3f4203a2367e52bd25

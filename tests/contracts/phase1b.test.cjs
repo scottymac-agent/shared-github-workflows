@@ -49,6 +49,18 @@ test('Phase 1B composes hosted planning, matrix source proof, diagnostic upload 
     assert.match(s.uses,/@[a-f0-9]{40}$/);
     assert.equal(s.uses,j.config.steps.find(s=>s.with?.operation==='validate').uses);
   }
+  const pwsh=q.steps.find(s=>s.uses?.includes('/setup-windows-powershell@'));
+  assert.ok(pwsh,'self-hosted Windows PowerShell 7 bootstrap must exist');
+  assert.match(pwsh.uses,/@[a-f0-9]{40}$/);
+  assert.ok(pwsh.if.includes("runner.os == 'Windows'")&&pwsh.if.includes("runner.environment == 'self-hosted'"));
+  assert.ok(pwsh.if.includes("endsWith(inputs.windows_validation_script, '.ps1')"));
+  assert.ok(pwsh.if.includes("endsWith(inputs.validation_script, '.ps1')"));
+  assert.ok(pwsh.if.includes("endsWith(inputs.smoke_script, '.ps1')"));
+  assert.ok(pwsh.if.includes("matrix.stage == 'windows-smoke'"));
+  const verify=q.steps.find(s=>s.uses?.includes('/verify-interactive-windows@'));
+  const runDotnet=q.steps.find(s=>s.uses?.includes('/dotnet-quality@'));
+  assert.ok(q.steps.indexOf(pwsh)<q.steps.indexOf(verify),'PowerShell 7 bootstrap must precede verify-interactive-windows');
+  assert.ok(q.steps.indexOf(pwsh)<q.steps.indexOf(runDotnet),'PowerShell 7 bootstrap must precede dotnet-quality');
   assert.ok(!q['continue-on-error']);
   assert.ok(!w.on.workflow_call.secrets);
 });
